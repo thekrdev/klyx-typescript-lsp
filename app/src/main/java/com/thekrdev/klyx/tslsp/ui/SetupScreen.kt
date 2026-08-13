@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,15 +45,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.klyx.api.Navigator
+import com.klyx.api.system.ProcessEvent
+import com.klyx.api.system.command
+import com.klyx.api.system.commandExists
+import com.klyx.api.system.pipe
+import com.klyx.api.system.which
 import com.klyx.api.ui.theme.GoogleSansRounded
+import com.klyx.api.ui.theme.JetBrainsMonoFontFamily
 import com.thekrdev.klyx.tslsp.icon.action_key
 import com.thekrdev.klyx.tslsp.icon.arrow_back
 import com.thekrdev.klyx.tslsp.icon.deployed_code_update
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetupScreen(navigator: Navigator) {
+    var logs by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val scope = rememberCoroutineScope()
+
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+    val logsListState = rememberLazyListState()
+    LaunchedEffect(logs.size) {
+        if (logs.isNotEmpty()) logsListState.animateScrollToItem(logs.size - 1)
+    }
 
     Scaffold(
         modifier = Modifier
@@ -98,7 +115,13 @@ fun SetupScreen(navigator: Navigator) {
                             contentDescription = null
                         )
                     },
-                    onClick = {}
+                    onClick = {
+                        scope.launch {
+                            installNodeJs { line ->
+                                logs += line
+                            }
+                        }
+                    }
                 )
                 SettingsItem(
                     title = "Install Typescript LSP",
@@ -109,9 +132,103 @@ fun SetupScreen(navigator: Navigator) {
                             contentDescription = null
                         )
                     },
-                    onClick = {}
+                    onClick = {
+                        scope.launch {
+                            installVTSLS { line ->
+                                logs += line
+                            }
+                        }
+                    }
                 )
             }
+
+            SettingsSubsectionHeader("Logs")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.Transparent),
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                ) {
+                    if (logs.isNotEmpty()) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp),
+                            contentPadding = PaddingValues(16.dp),
+                            state = logsListState,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(logs) { log ->
+                                Text(
+                                    text = log,
+                                    style = MaterialTheme.typography.bodySmallEmphasized,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontFamily = JetBrainsMonoFontFamily
+                                )
+                            }
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No logs",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private suspend fun installNodeJs(onLogs: (String) -> Unit) {
+    if (commandExists("node")) return onLogs("Node.js already installed.\n")
+
+    onLogs("Installing Node.js 24 from nodesource...\n")
+
+    command("curl", "-fsSL", "https://deb.nodesource.com/setup_24.x")
+        .pipe(command("bash", "-")).execute()
+
+    val updateCmd = command("apt", "update", "-y").spawn()
+    updateCmd.flow().collect { event ->
+        when (event) {
+            is ProcessEvent.Stdout -> onLogs(event.text)
+            is ProcessEvent.Stderr -> onLogs(event.text)
+            is ProcessEvent.ExitCode -> onLogs("Exit code: ${event.code}")
+        }
+    }
+
+    val nodejs = command("apt", "install", "nodejs", "-y").spawn()
+    nodejs.flow().collect { event ->
+        when (event) {
+            is ProcessEvent.Stdout -> onLogs(event.text)
+            is ProcessEvent.Stderr -> onLogs(event.text)
+            is ProcessEvent.ExitCode -> onLogs("Exit code: ${event.code}")
+        }
+    }
+}
+
+private suspend fun installVTSLS(onLogs: (String) -> Unit) {
+    if (!which("vtsls").isNullOrEmpty()) return onLogs("vtsls already installed.\n")
+    if (which("npm").isNullOrEmpty()) return onLogs("npm not installed, please install nodejs and npm inside the terminal.\n")
+
+    onLogs("Installing vtsls Typescript language server...\n")
+
+    val updateCmd = command("npm", "install", "-g", "@vtsls/language-server").spawn()
+    updateCmd.flow().collect { event ->
+        when (event) {
+            is ProcessEvent.Stdout -> onLogs(event.text)
+            is ProcessEvent.Stderr -> onLogs(event.text)
+            is ProcessEvent.ExitCode -> onLogs("Exit code: ${event.code}")
         }
     }
 }
