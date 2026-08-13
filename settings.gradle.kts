@@ -24,5 +24,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Node.js LSP"
+rootProject.name = "TypeScript LSP"
 include(":app")
