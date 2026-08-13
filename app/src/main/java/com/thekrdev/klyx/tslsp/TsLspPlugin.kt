@@ -2,6 +2,8 @@ package com.thekrdev.klyx.tslsp
 
 import com.klyx.api.NavDestination
 import com.klyx.api.Navigator
+import com.klyx.api.lsp.LanguageServerRegistration
+import com.klyx.api.lsp.LanguageServerRegistry
 import com.klyx.api.plugin.Author
 import com.klyx.api.plugin.KlyxPlugin
 import com.klyx.api.plugin.Links
@@ -39,6 +41,20 @@ class TsLspPlugin : KlyxPlugin {
     private val toolbar: ToolbarRegistry by plugin()
     private val screens: ScreenRegistry by plugin()
     private val navigator: Navigator by plugin()
+    private val lsp: LanguageServerRegistry by plugin()
+
+    private val tsProvider by lazy { VtslsLsp() }
+    private val lspProcesses = mutableListOf<LanguageServerRegistration>()
+    private val filesList = listOf(
+        "ts",
+        "tsx",
+        "js",
+        "jsx",
+        "mjs",
+        "cjs",
+        "mts",
+        "cts"
+    )
 
     override suspend fun onLoad() {
         if (!commandExists("node") || which("vtsls").isNullOrEmpty()) {
@@ -60,6 +76,9 @@ class TsLspPlugin : KlyxPlugin {
             )
 
         }
+        filesList.forEach { extension ->
+            lspProcesses += lsp.register(extension, tsProvider)
+        }
     }
 
     override suspend fun onStart() {
@@ -75,5 +94,7 @@ class TsLspPlugin : KlyxPlugin {
             toolbar.unregister("tslsp.setup.action")
             screens.unregister(ScreenId("tslsp.setup.screen"))
         }
+        lspProcesses.forEach { it.unregister() }
+        tsProvider.stopLsp()
     }
 }
