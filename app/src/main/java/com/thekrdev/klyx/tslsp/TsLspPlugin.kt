@@ -15,6 +15,7 @@ import com.klyx.api.ui.ScreenRegistry
 import com.klyx.api.ui.ToolbarAction
 import com.klyx.api.ui.ToolbarCategory
 import com.klyx.api.ui.ToolbarRegistry
+import com.thekrdev.klyx.tslsp.ui.SetupScreen
 
 @PluginManifest(
     id = "com.thekrdev.klyx.tslsp",
@@ -54,7 +55,7 @@ class TsLspPlugin : KlyxPlugin {
             screens.register(
                 Screen(
                     id = ScreenId("tslsp.setup.screen"),
-                    content = {  }
+                    content = { SetupScreen(navigator) }
                 )
             )
 
