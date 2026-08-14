@@ -51,6 +51,7 @@ import com.klyx.api.system.commandExists
 import com.klyx.api.system.pipe
 import com.klyx.api.system.which
 import com.klyx.api.ui.theme.GoogleSansRounded
+import com.klyx.api.ui.theme.GoogleSansTypography
 import com.klyx.api.ui.theme.JetBrainsMonoFontFamily
 import com.thekrdev.klyx.tslsp.icon.action_key
 import com.thekrdev.klyx.tslsp.icon.arrow_back
@@ -69,119 +70,120 @@ fun SetupScreen(navigator: Navigator) {
     LaunchedEffect(logs.size) {
         if (logs.isNotEmpty()) logsListState.animateScrollToItem(logs.size - 1)
     }
-
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text("Setup Typescript LSP") },
-                scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    FilledIconButton(
-                        modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-                        onClick = { navigator.navigateBack() },
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
-                        Icon(
-                            imageVector = arrow_back,
-                            contentDescription = "Back"
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Column(
+    MaterialTheme(typography = GoogleSansTypography) {
+        Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(
-                    innerPadding + PaddingValues(
-                        16.dp, 8.dp, 16.dp, 16.dp
-                    )
-                )
-        ) {
-            SettingsSubsection(title = "Setup") {
-                SettingsItem(
-                    title = "Install Node.js",
-                    subtitle = "Install latest nodejs in your environment.",
-                    leadingIcon = {
-                        Icon(
-                            imageVector = deployed_code_update,
-                            contentDescription = null
-                        )
-                    },
-                    onClick = {
-                        scope.launch {
-                            installNodeJs { line ->
-                                logs += line
-                            }
-                        }
-                    }
-                )
-                SettingsItem(
-                    title = "Install Typescript LSP",
-                    subtitle = "Install Typescript language server (vtsls).",
-                    leadingIcon = {
-                        Icon(
-                            imageVector = action_key,
-                            contentDescription = null
-                        )
-                    },
-                    onClick = {
-                        scope.launch {
-                            installVTSLS { line ->
-                                logs += line
-                            }
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
+                    title = { Text("Setup Typescript LSP") },
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        FilledIconButton(
+                            modifier = Modifier.padding(start = 12.dp, top = 4.dp),
+                            onClick = { navigator.navigateBack() },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                imageVector = arrow_back,
+                                contentDescription = "Back"
+                            )
                         }
                     }
                 )
             }
-
-            SettingsSubsectionHeader("Logs")
+        ) { innerPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Color.Transparent),
+                    .padding(
+                        innerPadding + PaddingValues(
+                            16.dp, 8.dp, 16.dp, 16.dp
+                        )
+                    )
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                ) {
-                    if (logs.isNotEmpty()) {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(4.dp),
-                            contentPadding = PaddingValues(16.dp),
-                            state = logsListState,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            items(logs) { log ->
-                                Text(
-                                    text = log,
-                                    style = MaterialTheme.typography.bodySmallEmphasized,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = JetBrainsMonoFontFamily
-                                )
+                SettingsSubsection(title = "Setup") {
+                    SettingsItem(
+                        title = "Install Node.js",
+                        subtitle = "Install latest nodejs in your environment.",
+                        leadingIcon = {
+                            Icon(
+                                imageVector = deployed_code_update,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            scope.launch {
+                                installNodeJs { line ->
+                                    logs += line
+                                }
                             }
                         }
-                    } else {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "No logs",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SettingsItem(
+                        title = "Install Typescript LSP",
+                        subtitle = "Install Typescript language server (vtsls).",
+                        leadingIcon = {
+                            Icon(
+                                imageVector = action_key,
+                                contentDescription = null
                             )
+                        },
+                        onClick = {
+                            scope.launch {
+                                installVTSLS { line ->
+                                    logs += line
+                                }
+                            }
+                        }
+                    )
+                }
+
+                SettingsSubsectionHeader("Logs")
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.Transparent),
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                    ) {
+                        if (logs.isNotEmpty()) {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp),
+                                contentPadding = PaddingValues(16.dp),
+                                state = logsListState,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                items(logs) { log ->
+                                    Text(
+                                        text = log,
+                                        style = MaterialTheme.typography.bodySmallEmphasized,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontFamily = JetBrainsMonoFontFamily
+                                    )
+                                }
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "No logs",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
