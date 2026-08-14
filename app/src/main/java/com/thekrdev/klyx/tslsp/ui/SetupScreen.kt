@@ -143,46 +143,45 @@ fun SetupScreen(navigator: Navigator) {
                     )
                 }
 
-                SettingsSubsectionHeader("Logs")
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color.Transparent),
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                SettingsSubsection(title = "Logs") {
+                    Column(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color.Transparent),
                     ) {
-                        if (logs.isNotEmpty()) {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(4.dp),
-                                contentPadding = PaddingValues(16.dp),
-                                state = logsListState,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                items(logs) { log ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                        ) {
+                            if (logs.isNotEmpty()) {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(4.dp),
+                                    contentPadding = PaddingValues(16.dp),
+                                    state = logsListState
+                                ) {
+                                    items(logs) { log ->
+                                        Text(
+                                            text = log,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontFamily = JetBrainsMonoFontFamily
+                                        )
+                                    }
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Text(
-                                        text = log,
-                                        style = MaterialTheme.typography.bodySmallEmphasized,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontFamily = JetBrainsMonoFontFamily
+                                        text = "No logs",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "No logs",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             }
                         }
                     }
