@@ -53,6 +53,7 @@ fun SetupScreen(navigator: Navigator, nowrap: Boolean = false) {
     LaunchedEffect(logs.size) {
         if (logs.isNotEmpty()) logsListState.animateScrollToItem(logs.size - 1)
     }
+
     MaterialThemeWrapper {
         ScreenWrapper(navigator = navigator, nowrap = nowrap) { innerPadding ->
             Column(
@@ -171,9 +172,17 @@ private suspend fun installNodeJs(onLogs: (String) -> Unit) {
         when (event) {
             is ProcessEvent.Stdout -> onLogs(event.text)
             is ProcessEvent.Stderr -> onLogs(event.text)
-            is ProcessEvent.ExitCode -> onLogs("Exit code: ${event.code}")
+            is ProcessEvent.ExitCode -> {
+                if (event.code == 0) {
+                    onLogs("\nNode.js successfully installed!")
+                } else {
+                    onLogs("\nNode.js installation failed with Exit code: ${event.code}")
+                }
+            }
         }
     }
+
+    onLogs("\n\n")
 }
 
 private suspend fun installVTSLS(onLogs: (String) -> Unit) {
@@ -187,7 +196,15 @@ private suspend fun installVTSLS(onLogs: (String) -> Unit) {
         when (event) {
             is ProcessEvent.Stdout -> onLogs(event.text)
             is ProcessEvent.Stderr -> onLogs(event.text)
-            is ProcessEvent.ExitCode -> onLogs("Exit code: ${event.code}")
+            is ProcessEvent.ExitCode -> {
+                if (event.code == 0) {
+                    onLogs("\n@vtsls/language-server successfully installed!")
+                } else {
+                    onLogs("@vtsls/language-server installation failed with Exit code: ${event.code}")
+                }
+            }
         }
     }
+
+    onLogs("\n\n")
 }
