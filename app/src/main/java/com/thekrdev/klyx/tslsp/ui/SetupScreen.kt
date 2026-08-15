@@ -45,10 +45,10 @@ import com.klyx.api.system.commandExists
 import com.klyx.api.system.pipe
 import com.klyx.api.system.which
 import com.klyx.api.ui.theme.GoogleSansRounded
-import com.klyx.api.ui.theme.GoogleSansTypography
 import com.klyx.api.ui.theme.JetBrainsMonoFontFamily
 import com.thekrdev.klyx.tslsp.icon.action_key
 import com.thekrdev.klyx.tslsp.icon.deployed_code_update
+import com.thekrdev.klyx.tslsp.ui.wrapper.MaterialThemeWrapper
 import com.thekrdev.klyx.tslsp.ui.wrapper.ScreenWrapper
 import kotlinx.coroutines.launch
 
@@ -62,7 +62,7 @@ fun SetupScreen(navigator: Navigator, nowrap: Boolean = false) {
     LaunchedEffect(logs.size) {
         if (logs.isNotEmpty()) logsListState.animateScrollToItem(logs.size - 1)
     }
-    MaterialTheme(typography = GoogleSansTypography) {
+    MaterialThemeWrapper {
         ScreenWrapper(navigator = navigator, nowrap = nowrap) { innerPadding ->
             Column(
                 modifier = Modifier
