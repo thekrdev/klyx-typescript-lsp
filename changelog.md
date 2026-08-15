@@ -9,5 +9,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Setup screen to install Node.js and language server.
-- Integrated vtsls language server
+- Setup screen to install Node.js and language server provider.
+- Integrated @vtsls/language-server.
