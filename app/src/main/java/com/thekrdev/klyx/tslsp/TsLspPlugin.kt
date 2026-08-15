@@ -8,6 +8,7 @@ import com.klyx.api.plugin.Author
 import com.klyx.api.plugin.KlyxPlugin
 import com.klyx.api.plugin.Links
 import com.klyx.api.plugin.PluginManifest
+import com.klyx.api.plugin.PluginSettingsRegistry
 import com.klyx.api.plugin.plugin
 import com.klyx.api.system.commandExists
 import com.klyx.api.system.which
@@ -42,6 +43,7 @@ class TsLspPlugin : KlyxPlugin {
     private val screens: ScreenRegistry by plugin()
     private val navigator: Navigator by plugin()
     private val lsp: LanguageServerRegistry by plugin()
+    private val settingRegistry: PluginSettingsRegistry by plugin()
 
     private val tsProvider by lazy { VtslsLsp() }
     private val lspProcesses = mutableListOf<LanguageServerRegistration>()
@@ -82,7 +84,9 @@ class TsLspPlugin : KlyxPlugin {
     }
 
     override suspend fun onStart() {
-
+        settingRegistry.register {
+            SetupScreen(navigator)
+        }
     }
 
     override suspend fun onStop() {
