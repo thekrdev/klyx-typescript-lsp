@@ -64,7 +64,7 @@ class TsLspPlugin : KlyxPlugin {
                 ToolbarAction(
                     id = "tslsp.setup.action",
                     label = "Setup TypeScript LSP",
-                    category = ToolbarCategory("TypeScript LSP"),
+                    category = ToolbarCategory("TypeScript"),
                     priority = 1,
                     onClick = { navigator.navigateTo(NavDestination.Custom(ScreenId("tslsp.setup.screen"))) }
                 )
