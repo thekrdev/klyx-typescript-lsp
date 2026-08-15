@@ -22,7 +22,7 @@ import com.thekrdev.klyx.tslsp.ui.SetupScreen
 
 @PluginManifest(
     id = "com.thekrdev.klyx.tslsp",
-    version = "1.0.0",
+    version = "1.1.0",
     name = "TypeScript LSP",
     minAppVersion = "4.2.0",
     description = "JavaScript and TypeScript language server provider plugin for Klyx (vtsls).",
