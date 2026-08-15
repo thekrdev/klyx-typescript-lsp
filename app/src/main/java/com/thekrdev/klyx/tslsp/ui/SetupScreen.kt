@@ -19,15 +19,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,49 +48,22 @@ import com.klyx.api.ui.theme.GoogleSansRounded
 import com.klyx.api.ui.theme.GoogleSansTypography
 import com.klyx.api.ui.theme.JetBrainsMonoFontFamily
 import com.thekrdev.klyx.tslsp.icon.action_key
-import com.thekrdev.klyx.tslsp.icon.arrow_back
 import com.thekrdev.klyx.tslsp.icon.deployed_code_update
+import com.thekrdev.klyx.tslsp.ui.wrapper.ScreenWrapper
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SetupScreen(navigator: Navigator) {
+fun SetupScreen(navigator: Navigator, nowrap: Boolean = false) {
     var logs by rememberSaveable { mutableStateOf(listOf<String>()) }
     val scope = rememberCoroutineScope()
-
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     val logsListState = rememberLazyListState()
     LaunchedEffect(logs.size) {
         if (logs.isNotEmpty()) logsListState.animateScrollToItem(logs.size - 1)
     }
     MaterialTheme(typography = GoogleSansTypography) {
-        Scaffold(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = {
-                LargeTopAppBar(
-                    title = { Text("Setup Typescript LSP") },
-                    scrollBehavior = scrollBehavior,
-                    navigationIcon = {
-                        FilledIconButton(
-                            modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-                            onClick = { navigator.navigateBack() },
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Icon(
-                                imageVector = arrow_back,
-                                contentDescription = "Back"
-                            )
-                        }
-                    }
-                )
-            }
-        ) { innerPadding ->
+        ScreenWrapper(navigator = navigator, nowrap = nowrap) { innerPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()

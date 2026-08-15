@@ -85,7 +85,7 @@ class TsLspPlugin : KlyxPlugin {
 
     override suspend fun onStart() {
         settingRegistry.register {
-            SetupScreen(navigator)
+            SetupScreen(navigator, nowrap = true)
         }
     }
 
